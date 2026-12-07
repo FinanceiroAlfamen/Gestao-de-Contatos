@@ -9,47 +9,89 @@
     },
     {
       "arquivo": "dados 2026.xlsx",
-      "linhas": 33667,
+      "linhas": 36074,
       "inicio": "2026-01-01",
-      "fim": "2026-10-31",
-      "sha256": "ddc204593dd46f70d0006bc7ab61340ece95733ffbfe8c006d0aeb89b4dabfc0"
+      "fim": "2026-11-30",
+      "sha256": "eab440628000a75dd9355d17c72a07a022841d97ca3121d17b15ad87ec47949e"
     }
   ],
   "issues": [
     {
       "arquivo": "dados 2026.xlsx",
       "clinica": "BH",
-      "linha": 8907,
-      "ref": "75135",
-      "motivo": "Atendente ausente; incluído em SEM ATENDENTE."
-    },
-    {
-      "arquivo": "dados 2026.xlsx",
-      "clinica": "BH",
-      "linha": 12672,
-      "ref": "74937",
+      "linha": 16248,
+      "ref": "74929",
       "motivo": "Qualificação VERIFICAR MOTIVO, mantida separada de não cotável."
     },
     {
       "arquivo": "dados 2026.xlsx",
       "clinica": "BH",
-      "linha": 29243,
-      "ref": "74782",
+      "linha": 16249,
+      "ref": "74936",
       "motivo": "Qualificação VERIFICAR MOTIVO, mantida separada de não cotável."
     },
     {
       "arquivo": "dados 2026.xlsx",
       "clinica": "BH",
-      "linha": 29243,
-      "ref": "74782",
-      "motivo": "Atendente ausente; incluído em SEM ATENDENTE."
+      "linha": 16250,
+      "ref": "76055",
+      "motivo": "Qualificação VERIFICAR MOTIVO, mantida separada de não cotável."
     },
     {
       "arquivo": "dados 2026.xlsx",
       "clinica": "BH",
-      "linha": 31511,
-      "ref": "75128",
-      "motivo": "Atendente ausente; incluído em SEM ATENDENTE."
+      "linha": 16251,
+      "ref": "76056",
+      "motivo": "Qualificação VERIFICAR MOTIVO, mantida separada de não cotável."
+    },
+    {
+      "arquivo": "dados 2026.xlsx",
+      "clinica": "BH",
+      "linha": 16252,
+      "ref": "76058",
+      "motivo": "Qualificação VERIFICAR MOTIVO, mantida separada de não cotável."
+    },
+    {
+      "arquivo": "dados 2026.xlsx",
+      "clinica": "BH",
+      "linha": 16253,
+      "ref": "76059",
+      "motivo": "Qualificação VERIFICAR MOTIVO, mantida separada de não cotável."
+    },
+    {
+      "arquivo": "dados 2026.xlsx",
+      "clinica": "BH",
+      "linha": 16254,
+      "ref": "76061",
+      "motivo": "Qualificação VERIFICAR MOTIVO, mantida separada de não cotável."
+    },
+    {
+      "arquivo": "dados 2026.xlsx",
+      "clinica": "BH",
+      "linha": 16255,
+      "ref": "76062",
+      "motivo": "Qualificação VERIFICAR MOTIVO, mantida separada de não cotável."
+    },
+    {
+      "arquivo": "dados 2026.xlsx",
+      "clinica": "BH",
+      "linha": 16256,
+      "ref": "76130",
+      "motivo": "Qualificação VERIFICAR MOTIVO, mantida separada de não cotável."
+    },
+    {
+      "arquivo": "dados 2026.xlsx",
+      "clinica": "BH",
+      "linha": 21271,
+      "ref": "76057",
+      "motivo": "Qualificação VERIFICAR MOTIVO, mantida separada de não cotável."
+    },
+    {
+      "arquivo": "dados 2026.xlsx",
+      "clinica": "BH",
+      "linha": 30493,
+      "ref": "74781",
+      "motivo": "Qualificação VERIFICAR MOTIVO, mantida separada de não cotável."
     }
   ],
   "checks": [
@@ -65,14 +107,14 @@
     },
     {
       "ano": 2026,
-      "leads": 33667,
-      "agendados": 6733,
-      "compareceu": 4809,
-      "faltou": 1007,
-      "cancelou": 845,
-      "devolucao": 39,
-      "aguardando": 33,
-      "refs_unicas": 33667
+      "leads": 36074,
+      "agendados": 7311,
+      "compareceu": 5253,
+      "faltou": 1098,
+      "cancelou": 892,
+      "devolucao": 41,
+      "aguardando": 27,
+      "refs_unicas": 36074
     }
   ],
   "fields": [

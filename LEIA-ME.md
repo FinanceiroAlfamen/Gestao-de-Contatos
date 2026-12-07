@@ -16,13 +16,14 @@ Presença = comparecimentos ÷ agendamentos × 100. Conversão final = compareci
 
 Essas são as **únicas fontes de atualização dos indicadores**. O arquivo de contatos do Power BI não é lido, executado ou utilizado pelo gerador. O abastecimento das planilhas é uma etapa externa a este projeto. Os PDFs anteriores são referências históricas, nunca fontes para completar números faltantes.
 
-O atualizador usa Python 3.10 ou superior, sem bibliotecas adicionais. O atalho tenta primeiro o Python incluído no ambiente Codex e depois o comando `py -3`. Em outro computador, instale Python e execute `python atualizar_relatorio.py` na pasta do projeto. Não é necessário Excel instalado. O relatório já gerado abre mesmo sem Python.
+O atualizador usa Python 3.10 ou superior, sem bibliotecas adicionais. O atalho procura o Python do Codex no caminho anterior e no runtime atual localizado pelo Node, e depois tenta `py -3`. Em outro computador, instale Python e execute `python atualizar_relatorio.py` na pasta do projeto. Não é necessário Excel instalado. O relatório já gerado abre mesmo sem Python.
 
 ## Regras de cálculo
 
 - Cada linha com REF única representa um contato. Não se presume que cada contato corresponda a uma pessoa diferente. Internet e offline entram nos totais.
 - A data de contato define o período. O relatório mede os desfechos associados aos contatos desse período, sem afirmar que as consultas aconteceram no mesmo mês.
 - Agendado: SITUAÇÃO = AGENDADO. Comparecimento: CONCLUSÃO = COMPARECEU entre os agendados.
+- A combinação SITUAÇÃO = NÃO AGENDADO e CONCLUSÃO = NÃO AGENDADO equivale à conclusão vazia para os indicadores. O contato permanece no total de leads, fora dos desfechos de agenda. Esse rótulo não é aceito como conclusão de um contato agendado.
 - Cotável: LEAD = COTÁVEL. Numeradores de agendados e comparecimentos cotáveis recebem o mesmo filtro. NÃO COTÁVEL e VERIFICAR MOTIVO são categorias distintas.
 - Agendamento = agendados/leads; conversão = comparecimentos/leads; presença = comparecimentos/agendados. Acumulados usam razões dos totais. Denominador zero é exibido como n.d.
 - A última data disponível limita o mês mais recente. Na comparação anual, o ano anterior é cortado no mesmo dia. A cobertura observada não comprova fechamento. Não há base de 2024.
@@ -63,4 +64,6 @@ Paleta dos gráficos: ano anterior cinza claro #D6DCE2; leads azul #168CF5; cot�
 As barras do ano anterior permanecem cinza claro; somente seus rótulos usam cinza escuro no modo claro e cinza legível adaptado no modo escuro. Comparecimentos usam o azul-marinho oficial #14385B.
 
 
-A base de 2026 cobre janeiro a outubro, até 31/10/2026. A atualização foi conferida com leitura independente das planilhas, por data, clínica e atendente. A conferência de setembro com o print fica preservada como registro da versão anterior. Os cartões iniciais apresentam participação por clínica em ordem decrescente, usando contagens do indicador selecionado, sem dados financeiros da imagem de referência. A dica aparece com mouse, foco do teclado ou toque. Os rótulos principais dos cartões e os rótulos à esquerda nas unidades estão em maiúsculas.
+A base de 2026 cobre janeiro a novembro, até 30/11/2026. O usuário confirmou o fechamento completo de novembro em 07/12/2026. A conferência independente reconciliou todos os 3.923 grupos por data, clínica e atendente das duas fontes. Novembro contém 2.411 contatos, 558 agendamentos e 405 comparecimentos; o acumulado de 2026 contém 36.074 contatos, 7.311 agendamentos e 5.253 comparecimentos. Há 11 qualificações VERIFICAR MOTIVO e 27 agendamentos aguardando conclusão, dos quais 23 são de novembro. Fechamento do mês de contatos não significa que todos os desfechos já estejam concluídos. As revisões de janeiro a outubro também foram incorporadas. A conferência está em verificacao/conferencia_novembro_2026.json; as conferências anteriores permanecem como registros históricos.
+
+Os cartões iniciais apresentam participação por clínica em ordem decrescente, usando contagens do indicador selecionado, sem dados financeiros da imagem de referência. A dica aparece com mouse, foco do teclado ou toque. Os rótulos principais dos cartões e os rótulos à esquerda nas unidades estão em maiúsculas.

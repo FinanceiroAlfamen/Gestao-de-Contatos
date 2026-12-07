@@ -1,0 +1,24 @@
+{
+  "data_revisao": "2026-12-07",
+  "periodo_2026": "2026-01-01 a 2026-11-30",
+  "fechamento_novembro_confirmado_pelo_usuario": true,
+  "fontes_preservadas": true,
+  "grupos_reconciliados": 3923,
+  "combinacoes_filtros_conferidas": 115,
+  "validacoes_aprovadas": [
+    "reconciliacao independente com Excel",
+    "REF unicas",
+    "totais e desfechos",
+    "filtros mensais por clinica",
+    "rankings e ordenacao",
+    "menus e teclado em DOM simulado",
+    "graficos e historicos em DOM simulado",
+    "controles de impressao em DOM simulado",
+    "regeneracao identica",
+    "recursos incorporados"
+  ],
+  "ocorrencias_qualificacao": 11,
+  "inspecao_visual_no_navegador": "nao realizada nesta atualizacao",
+  "publicado_no_github": false,
+  "sha256_html": "b35796e596fd8ded655b93adb72302c5614fb0e563fdf5ae627b250f29ee2d59"
+}

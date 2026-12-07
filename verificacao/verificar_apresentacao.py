@@ -18,7 +18,8 @@ for token in ['@media print','prefers-reduced-motion','focus-visible','1024px','
 assert re.search(r'@media\s*\(max-width:\s*600px\)',css),'Regra que cobre largura 360 ausente'
 pdfs=json.loads(re.search(r'const PdfDocs=(\{.*?\});',text).group(1))
 for name,content in pdfs.items():assert base64.b64decode(content)==(root/'Base de Dados'/'HISTÓRICO - PROJETO ANTERIOR'/name).read_bytes()
-for asset in ['logo.png','logo-impressao.png','padronagem-cabecalho.png','Prompt-Regular.ttf','Prompt-Medium.ttf','Prompt-Bold.ttf']:
+# O cabeçalho aprovado mantém fundo azul na impressão e usa o mesmo logo da tela.
+for asset in ['logo.png','padronagem-cabecalho.png','Prompt-Regular.ttf','Prompt-Medium.ttf','Prompt-Bold.ttf']:
     assert base64.b64encode((root/'assets'/asset).read_bytes()).decode() in text,asset
 def luminance(h):
     c=[int(h[i:i+2],16)/255 for i in (1,3,5)]

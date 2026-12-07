@@ -54,7 +54,10 @@ def build():
             if not clinic: raise ValueError(f'Clínica vazia na linha {line}')
             if situation not in ['AGENDADO','NÃO AGENDADO']:raise ValueError(f'Situação desconhecida na linha {line}')
             if lead not in ['COTÁVEL','NÃO COTÁVEL','VERIFICAR MOTIVO']:raise ValueError(f'Qualificação desconhecida na linha {line}')
-            if conclusion not in [None,'COMPARECEU','NÃO COMPARECEU','CANCELOU','DEVOLUÇÃO','AGUARDANDO']:raise ValueError(f'Conclusão desconhecida na linha {line}')
+            # A exportação atual explicita NÃO AGENDADO onde antes deixava vazio.
+            if conclusion=='NÃO AGENDADO' and situation=='NÃO AGENDADO':
+                conclusion=None
+            if conclusion not in [None,'COMPARECEU','NÃO COMPARECEU','CANCELOU','DEVOLUÇÃO','AGUARDANDO']:raise ValueError(f'{path.name}, linha {line}: conclusão desconhecida ou incompatível: {conclusion}')
             key=(dt.isoformat(),clinic,attendant or 'SEM ATENDENTE');g=groups[key]
             g['leads']+=1;totals['leads']+=1
             q=lead=='COTÁVEL';g['cotaveis']+=q;g['nao_cotaveis']+=lead=='NÃO COTÁVEL';g['verificar']+=lead=='VERIFICAR MOTIVO'

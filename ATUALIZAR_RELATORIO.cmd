@@ -2,6 +2,11 @@
 setlocal
 cd /d "%~dp0"
 set "LEADS_PYTHON=%USERPROFILE%\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe"
+if not exist "%LEADS_PYTHON%" (
+  for /f "delims=" %%P in ('where node 2^>nul') do (
+    if exist "%%~dpP..\..\python\python.exe" set "LEADS_PYTHON=%%~dpP..\..\python\python.exe"
+  )
+)
 if exist "%LEADS_PYTHON%" (
   "%LEADS_PYTHON%" -X utf8 atualizar_relatorio.py
 ) else (

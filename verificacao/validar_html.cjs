@@ -206,3 +206,41 @@ if(!renderedHistory.classList.contains('history-pinned'))throw Error('Painel fix
 historyEvents.click({target:{closest:()=>null}});
 if(!renderedHistory.classList.contains('hidden'))throw Error('Clicar fora deve fechar o painel');
 console.log('Tooltips: posicionamento sem sobreposição, prévia passiva e ações disponíveis somente ao fixar.');
+// A posição visual muda com a ordem; a identidade da linha continua a mesma.
+const rankedRows=[['BH','100'],['POA','300'],['CAMPINAS','200']].map(([name,value],i)=>{
+ const r=row(name,value),position={textContent:String(i+1)},label={textContent:name};
+ r.dataset.originalOrder=String(i);r.cells[0].querySelector=s=>s==='[data-rank-position]'?position:s==='[data-rank-name]'?label:null;
+ return r;
+});
+rows.splice(0,rows.length,...rankedRows);
+const checkRanking=expected=>{
+ const visible=rows.filter(r=>!r.hidden);
+ const actual=visible.map(r=>[r.cells[0].textContent,r.cells[0].querySelector('[data-rank-position]').textContent,r.dataset.originalOrder]);
+ if(JSON.stringify(actual)!==JSON.stringify(expected))throw Error('Posição não acompanhou a ordenação: '+JSON.stringify(actual));
+};
+headings[1].setAttribute('aria-sort','none');
+vm.runInContext('sortTable(testWrapper,1,testTh)',context);
+checkRanking([['POA','1','1'],['CAMPINAS','2','2'],['BH','3','0']]);
+vm.runInContext('sortTable(testWrapper,1,testTh)',context);
+checkRanking([['BH','1','0'],['CAMPINAS','2','2'],['POA','3','1']]);
+context.rankNameHeading=headings[0];vm.runInContext('sortTable(testWrapper,0,rankNameHeading)',context);
+checkRanking([['BH','1','0'],['CAMPINAS','2','2'],['POA','3','1']]);
+vm.runInContext("updateTableSearch(testWrapper,'poa')",context);
+checkRanking([['POA','1','1']]);
+for(const tab of ['clinics','staff'])if(!element(tab).innerHTML.includes('data-rank-position'))throw Error('Posições ausentes em '+tab);
+console.log('Rankings: numeração sequencial após ordenar ou buscar, com identidade da linha preservada.');
+// Compara cada filtro mensal com as linhas incorporadas, previamente reconciliadas com Excel.
+let checkedSelections=0;
+for(const year of [2025,2026]){
+  const last=Number(d.sources.find(s=>s.arquivo.includes(year)).fim.slice(5,7));
+  for(const clinic of ['',...new Set(d.rows.map(r=>r[1]))])for(let month=1;month<=last;month++){
+    context.auditSelection={year,clinic,month};
+    const actual=vm.runInContext(`(()=>{const {year,clinic,month}=auditSelection;$('#year').value=String(year);selectedMonths=[month];return total(subset(year,month,clinic));})()`,context);
+    const prefix=`${year}-${String(month).padStart(2,'0')}`;
+    const selected=d.rows.filter(r=>r[0].startsWith(prefix)&&(!clinic||r[1]===clinic));
+    d.fields.forEach((field,i)=>{const expected=selected.reduce((sum,r)=>sum+r[i+3],0);if(actual[field]!==expected)throw Error(`Filtro ${prefix}/${clinic||'rede'}: ${field}`);});
+    checkedSelections++;
+  }
+}
+vm.runInContext("$('#year').value='2026';selectedMonths=null;$('#clinic').value='';setMonths()",context);
+console.log('Todos os indicadores reconciliados em '+checkedSelections+' combinações de ano, mês e clínica.');

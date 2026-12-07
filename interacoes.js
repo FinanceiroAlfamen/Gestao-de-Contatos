@@ -43,7 +43,8 @@ function table(headers,values,cls=''){
   const id='table-'+(++tableSequence),count=values.filter(r=>r[0]!=='Acumulado').length;
   const display=(value)=>/^\d{4}-\d{2}-\d{2}$/.test(String(value))?formatDate(value):String(value??'');
   headers=headers.map(h=>h==='% presença'?'% presença / agendados':h==='% presença cot.'?'% presença / agend. cot.':h);
-  const cell=(value,index,rowIndex)=>{const heading=headers[index]||'',text=display(value),classes=[];if(heading==='Variação'){const v=numericValue(text);classes.push('variation-cell',v===null?'':v>0?'variation-positive':v<0?'variation-negative':'variation-neutral');}else if(text.includes('%')){classes.push('rate-cell',/presença/i.test(heading)?'rate-presence':/agend/i.test(heading)?'rate-scheduled':/convers/i.test(heading)?'rate-attended':'rate-qualified');}else if(/leads|cotáveis|agend|comparec|comp\. cot/i.test(heading)&&/^\d/.test(text)){classes.push('count-cell',/agend/i.test(heading)?'count-scheduled':/comparec|comp\. cot/i.test(heading)?'count-attended':/cotáveis/i.test(heading)?'count-qualified':'count-leads');}return `<td${history&&index?` data-history="${history}" data-history-col="${index}" data-history-row="${rowIndex}" tabindex="0" aria-label="${esc(heading)}: ${esc(text)}. Ver evolução mensal"`:""}${classes.length?' class="'+classes.join(' ')+'"':''}>${esc(text)}</td>`;};
+  const ranked=headers[0].startsWith('Posição / ');
+  const cell=(value,index,rowIndex)=>{const heading=headers[index]||'',text=display(value),classes=[];if(heading==='Variação'){const v=numericValue(text);classes.push('variation-cell',v===null?'':v>0?'variation-positive':v<0?'variation-negative':'variation-neutral');}else if(text.includes('%')){classes.push('rate-cell',/presença/i.test(heading)?'rate-presence':/agend/i.test(heading)?'rate-scheduled':/convers/i.test(heading)?'rate-attended':'rate-qualified');}else if(/leads|cotáveis|agend|comparec|comp\. cot/i.test(heading)&&/^\d/.test(text)){classes.push('count-cell',/agend/i.test(heading)?'count-scheduled':/comparec|comp\. cot/i.test(heading)?'count-attended':/cotáveis/i.test(heading)?'count-qualified':'count-leads');}const label=ranked&&index===0?`<span data-rank-position>${rowIndex+1}</span>. <span data-rank-name>${esc(text.replace(/^\d+\.\s*/, ''))}</span>`:esc(text);return `<td${history&&index?` data-history="${history}" data-history-col="${index}" data-history-row="${rowIndex}" tabindex="0" aria-label="${esc(heading)}: ${esc(text)}. Ver evolução mensal"`:""}${classes.length?' class="'+classes.join(' ')+'"':''}>${label}</td>`;};
   return `<div class="report-table" data-table-id="${id}"><div class="table-tools no-print"><label class="table-search" for="search-${id}">Buscar nesta tabela<input id="search-${id}" type="search" data-table-search placeholder="Nome, mês ou valor" autocomplete="off"></label><div class="table-actions"><span class="table-count" aria-live="polite">${count} linhas</span><button class="copy-table" type="button" data-copy-table>Copiar tabela</button></div></div><div class="table-wrap" tabindex="0" aria-label="Tabela rolável de ${esc(headers[0])}"><table id="${id}" class="${cls}"><thead><tr>${headers.map((h,i)=>`<th scope="col" aria-sort="none"${history&&i?` data-history="${history}" data-history-col="${i}" data-history-row="-1"`:""}><button class="sort-control" type="button" data-sort-col="${i}" aria-label="Ordenar por ${esc(h)}">${esc(h)}</button></th>`).join('')}</tr></thead><tbody>${values.map((r,rowIndex)=>`<tr data-original-order="${rowIndex}"${r[0]==='Acumulado'?' class="total"':''}>${r.map((v,i)=>cell(v,i,rowIndex)).join('')}</tr>`).join('')}${count?'':`<tr class="empty-row"><td colspan="${headers.length}">Nenhum registro nesta seleção.</td></tr>`}</tbody></table></div></div>`;
 }
 
@@ -107,18 +108,24 @@ function numericValue(text){
   if(/^\d{2}\/\d{2}\/\d{4}$/.test(t)){const [d,m,y]=t.split('/');return Number(y+m+d)}
   return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');
 }
+function renumberRanking(body){
+  let position=0;
+  for(const row of body.rows){if(row.hidden)continue;const number=row.cells[0]?.querySelector?.('[data-rank-position]');if(number)number.textContent=String(++position);}
+}
 function updateTableSearch(wrapper,query){
   const normalized=query.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');
   let visible=0;const table=wrapper.querySelector('table');
   for(const tr of table.tBodies[0].rows){if(tr.classList.contains('empty-row')||tr.classList.contains('search-empty'))continue;const searchable=tr.textContent.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');const keep=tr.classList.contains('total')||searchable.includes(normalized);tr.hidden=!keep;if(keep&&!tr.classList.contains('total'))visible++;}
+  renumberRanking(table.tBodies[0]);
   wrapper.querySelector('.table-count').textContent=`${visible} linhas${query?' encontradas':''}`;
   let empty=table.querySelector('.search-empty');if(!visible&&query&&!empty){empty=table.tBodies[0].insertRow();empty.className='search-empty';const cell=empty.insertCell();cell.colSpan=table.tHead.rows[0].cells.length;cell.textContent='Nenhuma linha corresponde à busca.';}else if(visible||!query)empty?.remove();
 }
 function sortTable(wrapper,column,th){
   const previousDirection=th.getAttribute('aria-sort'),tableHeader=th.textContent||'',isChronological=column===0||/data|contato/i.test(tableHeader),direction=previousDirection==='ascending'?'descending':previousDirection==='descending'?'ascending':isChronological?'ascending':'descending',factor=direction==='ascending'?1:-1;
   const table=wrapper.querySelector('table'),body=table.tBodies[0],list=[...body.rows].filter(r=>!r.classList.contains('total')&&!r.classList.contains('empty-row')&&!r.classList.contains('search-empty'));
-  list.sort((a,b)=>{let av=numericValue(a.cells[column].textContent),bv=numericValue(b.cells[column].textContent);if(av===null)return bv===null?0:1;if(bv===null)return -1;let cmp=typeof av==='number'&&typeof bv==='number'?av-bv:String(av).localeCompare(String(bv),'pt-BR',{numeric:true});return cmp*factor||(+a.dataset.originalOrder-+b.dataset.originalOrder);});
-  const fixed=body.querySelector('.total')||body.querySelector('.search-empty');for(const r of list)body.insertBefore(r,fixed);
+  const sortValue=row=>{const cell=row.cells[column];return numericValue(cell.querySelector?.('[data-rank-name]')?.textContent??cell.textContent)};
+  list.sort((a,b)=>{let av=sortValue(a),bv=sortValue(b);if(av===null)return bv===null?0:1;if(bv===null)return -1;let cmp=typeof av==='number'&&typeof bv==='number'?av-bv:String(av).localeCompare(String(bv),'pt-BR',{numeric:true});return cmp*factor||(+a.dataset.originalOrder-+b.dataset.originalOrder);});
+  const fixed=body.querySelector('.total')||body.querySelector('.search-empty');for(const r of list)body.insertBefore(r,fixed);renumberRanking(body);
   for(const cell of table.tHead.rows[0].cells)cell.setAttribute('aria-sort','none');th.setAttribute('aria-sort',direction);
 }
 async function copyText(text){
